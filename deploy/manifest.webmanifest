@@ -1,0 +1,11 @@
+{
+  "name": "日本語クエスト · Nihongo Quest",
+  "short_name": "Nihongo Quest",
+  "start_url": "./index.html#hoje",
+  "display": "standalone",
+  "background_color": "#0a0820",
+  "theme_color": "#0a0820",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

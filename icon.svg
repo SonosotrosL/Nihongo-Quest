@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1048"/><stop offset=".7" stop-color="#c2416b"/><stop offset="1" stop-color="#ff9a5c"/></linearGradient>
+    <radialGradient id="o"><stop offset="0" stop-color="#fff1c2"/><stop offset=".6" stop-color="#ffb45e"/><stop offset="1" stop-color="#ff4d5e"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#s)"/>
+  <circle cx="256" cy="300" r="130" fill="url(#o)"/>
+  <path d="M0 420 C 120 380 220 440 330 410 C 420 385 480 420 512 400 V512 H0Z" fill="#120a2a"/>
+  <text x="256" y="320" text-anchor="middle" font-size="190" font-weight="800" fill="#fff" font-family="'Shippori Mincho','Noto Serif JP','Yu Mincho',serif">日</text>
+</svg>

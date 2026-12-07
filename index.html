@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0820">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>日本語クエスト · Nihongo Quest</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -173,8 +177,8 @@ textarea{width:100%;margin-top:12px;min-height:70px;resize:vertical}
 @keyframes pop{from{opacity:0;transform:scale(.2)}}
 .legend{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:.75rem;color:var(--mute)}
 .legend .hc{animation:none}
-.bars{display:flex;align-items:flex-end;gap:12px;height:190px;position:relative;padding-top:10px}
-.bw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.bars{display:flex;align-items:flex-end;gap:12px;position:relative}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}.col{height:140px;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
 .bb{width:100%;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--sakura),var(--red));min-height:4px;animation:growH .9s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*80ms);position:relative}
 .bb.today{background:linear-gradient(180deg,var(--gold),#ff8f5a);box-shadow:0 0 20px rgba(255,190,100,.6)}
 .bb.zero{background:rgba(255,255,255,.1)}
@@ -305,6 +309,19 @@ dialog h2{margin-bottom:6px}dialog p{margin-bottom:14px;color:var(--mute)}
 .fld .o{display:flex;justify-content:space-between}.fld .o b{color:var(--gold)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .dlg-b{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.sync{position:fixed;top:12px;right:12px;z-index:80;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;font-size:.78rem;font-weight:700;background:rgba(10,8,32,.72);border:1px solid var(--line);backdrop-filter:blur(10px);transition:transform .3s,border-color .3s}
+.sync:hover{transform:translateY(-2px);border-color:var(--sakura)}
+.sync i{width:9px;height:9px;border-radius:50%;background:#888}
+.sync.ok i{background:var(--teal);box-shadow:0 0 10px var(--teal)}
+.sync.sync i,.sync.pend i{background:var(--gold);animation:pulse2 1s infinite}
+.sync.err i,.sync.out i{background:var(--red)}
+@keyframes pulse2{50%{opacity:.25}}
+.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:560px){.wgrid{grid-template-columns:repeat(2,1fr)}}
+.wr{display:flex;flex-direction:column;padding:14px;border-radius:16px;background:rgba(255,255,255,.05)}
+.wr span{color:var(--mute);font-size:.78rem}.wr b{font-size:1.7rem;line-height:1.2}.wr em{font-style:normal;font-size:.78rem;color:var(--mute)}
+.wr em.up{color:var(--teal)}.wr em.dn{color:#ffb0b8}
+.btn.on{outline:2px solid var(--gold)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -392,6 +409,7 @@ dialog h2{margin-bottom:6px}dialog p{margin-bottom:14px;color:var(--mute)}
 <section class="panel" id="p-jornada">
  <div class="card since" id="since"></div>
  <div class="tiles" id="tiles"></div>
+ <div class="grid g2e"><div class="card" id="weekly"></div><div class="card" id="goalc"></div></div>
  <div class="grid g2e">
   <div class="card"><h3>Metas de longo prazo</h3><div class="rings" id="rings"></div></div>
   <div class="card"><h3>Constância <small>últimas 26 semanas</small></h3><div id="heat" class="heat"></div>
@@ -457,15 +475,19 @@ dialog h2{margin-bottom:6px}dialog p{margin-bottom:14px;color:var(--mute)}
 </main>
 
 <footer>
- <div class="row"><button class="btn ghost" id="fExport">Exportar backup</button><button class="btn ghost" id="fImport">Importar backup</button><button class="btn ghost" id="fProfile">Perfil e metas</button><button class="btn ghost" id="fReset">Apagar tudo</button></div>
+ <div class="row"><button class="btn ghost" id="fExport">Exportar backup</button><button class="btn ghost" id="fImport">Importar backup</button><button class="btn ghost" id="fProfile">Perfil e metas</button><button class="btn ghost" id="fRemind">Lembrete</button><button class="btn ghost" id="fReset">Apagar tudo</button></div>
  <input type="file" id="fFile" accept="application/json" hidden>
- <p>Seus dados ficam só neste navegador. Exporte um backup de vez em quando. 頑張って！</p>
+ <input type="file" id="dFile" accept=".txt,.csv,.tsv,text/plain,text/csv" hidden>
+ <p>Seus dados ficam neste navegador e, com a conta conectada, também online. Exporte um backup de vez em quando. 頑張って！</p>
 </footer>
 
 <div id="toasts"></div>
 <div id="lvUp"><div><div class="t">LEVEL UP</div><div class="n" id="luN">2</div><div class="r jp" id="luR"></div><small>toque para continuar</small></div></div>
+<button class="sync off" id="syncBtn"><i></i><span id="syncTxt">Só neste navegador</span></button>
 <dialog id="dlg"></dialog>
 
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
 'use strict';
@@ -487,11 +509,58 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY='nihongoQuest.v1';
 const SKILLS=[['leitura','Leitura'],['escuta','Escuta'],['gramatica','Gramática'],['kanji','Kanji'],['vocab','Vocabulário'],['digitacao','Digitação']];
 const BASE={leitura:40,escuta:25,gramatica:55,kanji:25,vocab:45,digitacao:25};
-const fresh=()=>({v:1,name:'',start:null,goal:60,off:{words:0,kanji:0,stories:5,hours:0},days:{},skills:{...BASE},baseline:{...BASE},tests:[],ach:{},ms:{},missed:{},dojo:{sessions:0,correct:0,total:0,bestCombo:0,perfect:0},xpExtra:0,best:0,lastLevel:1});
+const fresh=()=>({v:1,upd:0,goalCfg:{target:1500,date:''},remind:{on:false,time:'20:45'},custom:[],useCustom:false,name:'',start:null,goal:60,off:{words:0,kanji:0,stories:5,hours:0},days:{},skills:{...BASE},baseline:{...BASE},tests:[],ach:{},ms:{},missed:{},dojo:{sessions:0,correct:0,total:0,bestCombo:0,perfect:0},xpExtra:0,best:0,lastLevel:1});
 let S;
 function load(){try{const r=localStorage.getItem(KEY);S=r?Object.assign(fresh(),JSON.parse(r)):fresh()}catch(e){S=fresh()}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function day(d){return S.days[d]||(S.days[d]={min:0,imm:0,cards:0,kanji:0,stories:0,pages:0,tasks:{},note:''})}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.upd=Date.now();saveLocal();schedulePush()}
+function day(d){const v=S.days[d]||(S.days[d]={min:0,imm:0,cards:0,kanji:0,stories:0,pages:0,tasks:{},note:''});v._u=Date.now();return v}
+
+/* ===== SALVAMENTO ONLINE (Supabase) ===== */
+const CFG=window.NQ_CONFIG||{};
+let sb=null,user=null,pushTimer=null;
+function setSync(st,msg){const b=$('#syncBtn');if(!b)return;b.className='sync '+st;b.title=msg||'';
+ $('#syncTxt').textContent=({off:'Só neste navegador',out:'Entrar para salvar online',ok:'Salvo online',sync:'Sincronizando…',pend:'Salvando…',err:'Erro ao salvar online'})[st]||st}
+function mergeState(L,R){
+ const nb=(R.upd||0)>(L.upd||0),B=nb?R:L,O=nb?L:R;
+ const out=Object.assign(fresh(),JSON.parse(JSON.stringify(B)));
+ const days={},keys=new Set([...Object.keys(L.days||{}),...Object.keys(R.days||{})]);
+ for(const k of keys){const a=(L.days||{})[k],b=(R.days||{})[k];days[k]=!a?b:!b?a:((b._u||0)>(a._u||0)?b:a)}
+ out.days=JSON.parse(JSON.stringify(days));
+ out.ach=Object.assign({},O.ach||{},B.ach||{});
+ out.best=Math.max(L.best||0,R.best||0);out.xpExtra=Math.max(L.xpExtra||0,R.xpExtra||0);out.lastLevel=Math.max(L.lastLevel||1,R.lastLevel||1);
+ out.start=[L.start,R.start].filter(Boolean).sort()[0]||null;
+ out.dojo=Object.assign({},B.dojo);for(const k of ['sessions','correct','total','bestCombo','perfect'])out.dojo[k]=Math.max((L.dojo||{})[k]||0,(R.dojo||{})[k]||0);
+ const tm={};for(const t of [...(L.tests||[]),...(R.tests||[])])tm[t.d]=t;out.tests=Object.values(tm).sort((a,b)=>a.d<b.d?-1:1);
+ out.upd=Math.max(L.upd||0,R.upd||0);return out}
+function schedulePush(){if(!sb||!user)return;clearTimeout(pushTimer);setSync('pend');pushTimer=setTimeout(push,1500)}
+async function push(){if(!sb||!user)return;clearTimeout(pushTimer);pushTimer=null;if(!S.start)return setSync('ok');setSync('sync');
+ try{const {error}=await sb.from('progress').upsert({user_id:user.id,data:S,updated_at:new Date().toISOString()});setSync(error?'err':'ok',error?error.message:'')}catch(e){setSync('err',String(e))}}
+async function pull(){if(!sb||!user)return;setSync('sync');
+ try{const {data,error}=await sb.from('progress').select('data').eq('user_id',user.id).maybeSingle();
+  if(error){setSync('err',error.message);return}
+  if(data&&data.data){S=mergeState(S,data.data);saveLocal();checkAch(true);renderHero();renderAll()}
+  await push()}catch(e){setSync('err',String(e))}}
+function afterSync(){if(!S.start&&!$('#dlg').open)openProfile(true)}
+async function initSync(){
+ if(!CFG.url||!CFG.key||!window.supabase){setSync('off');return false}
+ try{sb=window.supabase.createClient(CFG.url,CFG.key);const {data}=await sb.auth.getSession();user=data.session?data.session.user:null}catch(e){setSync('err',String(e));sb=null;return false}
+ sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){user=null;setSync('out')}});
+ if(user)await pull();else{setSync('out');openLogin()}
+ return true}
+function openLogin(){
+ if(!sb){const d=dlg('<h2>Salvar online</h2><p>O salvamento online ainda não está configurado. Preencha o arquivo <b>config.js</b> com a URL e a chave anon do Supabase (veja o README).</p><div class="dlg-b"><button class="btn" id="lc">Ok</button></div>');$('#lc').onclick=()=>d.close();return}
+ if(user){const d=dlg('<h2>Conta</h2><p>Conectado como <b>'+esc(user.email)+'</b>. Seu progresso é salvo online e sincronizado entre os aparelhos.</p><div class="dlg-b"><button class="btn ghost" id="lo">Sair</button><button class="btn" id="ls">Sincronizar agora</button></div>');
+  $('#lo').onclick=async()=>{await sb.auth.signOut();user=null;setSync('out');d.close()};
+  $('#ls').onclick=async()=>{d.close();await pull()};return}
+ const d=dlg('<form id="lf"><h2>Salvar online</h2><p>Entre com sua conta para guardar o progresso na nuvem e usar em qualquer aparelho.</p><div class="fld"><label>E-mail</label><input type="email" id="lEm" required autocomplete="email"></div><div class="fld"><label>Senha</label><input type="password" id="lPw" required minlength="6" autocomplete="current-password"></div><p id="lMsg" style="color:var(--gold);margin:0"></p><div class="dlg-b"><button type="button" class="btn ghost" id="lSk">Agora não</button><button type="button" class="btn ghost" id="lUp">Criar conta</button><button class="btn" type="submit">Entrar</button></div></form>');
+ d.addEventListener('close',afterSync,{once:true});
+ const msg=t=>{$('#lMsg').textContent=t};
+ $('#lSk').onclick=()=>d.close();
+ const done=async()=>{d.close();await pull()};
+ $('#lf').onsubmit=async e=>{e.preventDefault();msg('Entrando…');const {data,error}=await sb.auth.signInWithPassword({email:$('#lEm').value.trim(),password:$('#lPw').value});if(error)return msg(error.message);user=data.user;await done()};
+ $('#lUp').onclick=async()=>{const em=$('#lEm').value.trim(),pw=$('#lPw').value;if(!em||pw.length<6)return msg('Informe e-mail e uma senha de 6+ caracteres.');msg('Criando…');const {data,error}=await sb.auth.signUp({email:em,password:pw});if(error)return msg(error.message);if(data.session){user=data.user;await done()}else msg('Conta criada. Confirme o e-mail e depois entre.')}}
+document.addEventListener('visibilitychange',()=>{if(!sb||!user)return;if(document.hidden){if(pushTimer)push()}else if(!pushTimer)pull()});
 
 /* ===== TASKS ===== */
 const T={
@@ -588,7 +657,7 @@ function checkAch(silent){const newly=[];let again=true,g=0;
 function num(el,to,dec=0,dur=900){const from=el._v||0;el._v=to;const f=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec});
  if(reduced||from===to){el.textContent=f(to);return}
  const t0=performance.now();const st=t=>{const p=clamp((t-t0)/dur,0,1),e=1-Math.pow(1-p,3);el.textContent=f(from+(to-from)*e);if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
-function toast(title,msg,ic='★'){const d=document.createElement('div');d.className='toast';d.innerHTML=`<div class="ic">${esc(ic)}</div><div><div class="k">CONQUISTA</div><b>${esc(title)}</b><br><small>${esc(msg)}</small></div>`;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),5200)}
+function toast(title,msg,ic='★',kind='CONQUISTA'){const d=document.createElement('div');d.className='toast';d.innerHTML=`<div class="ic">${esc(ic)}</div><div><div class="k">${esc(kind)}</div><b>${esc(title)}</b><br><small>${esc(msg)}</small></div>`;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),5200)}
 function floatText(t,x,y){const e=document.createElement('div');e.className='fx-float';e.textContent=t;e.style.left=(x-20)+'px';e.style.top=(y-20)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1300)}
 function ringSvg(cls,r,val){const C=2*Math.PI*r;return {C,off:C*(1-clamp(val,0,1))}}
 
@@ -674,19 +743,38 @@ function renderJornada(){const t=tot(),st=streak(),dn=S.start?diffDays(S.start,t
   h+=`<div class="hc${l?' l'+l:''}${d>tdy?' f':''}${d===tdy?' td':''}" style="--i:${i}" title="${parse(d).toLocaleDateString('pt-BR')}: ${m} min"></div>`}
  $('#heat').innerHTML=h;
  // barras
- const days=Array.from({length:7},(_,i)=>addDays(tdy,i-6)),vals=days.map(d=>{const v=S.days[d];return v?(v.min||0)+(v.imm||0):0}),mx=Math.max(S.goal,...vals,1)*1.1,L=['D','S','T','Q','Q','S','S'];
- $('#wbars').innerHTML=`<div class="bars"><div class="goal" style="bottom:calc(${S.goal/mx*100}% * .78 + 22px)"><span>meta ${S.goal} min</span></div>${days.map((d,i)=>`<div class="bw"><em>${vals[i]||''}</em><div class="bb${d===tdy?' today':''}${vals[i]?'':' zero'}" style="height:${vals[i]/mx*78}%;--i:${i}"></div><small>${L[parse(d).getDay()]}</small></div>`).join('')}</div>`;
+ const days=Array.from({length:7},(_,i)=>addDays(tdy,i-6)),vals=days.map(d=>{const v=S.days[d];return v?(v.min||0)+(v.imm||0):0}),mx=Math.max(S.goal,...vals,1),L=['D','S','T','Q','Q','S','S'];
+ $('#wbars').innerHTML=`<div class="bars"><div class="goal" style="bottom:${24+S.goal/mx*110}px"><span>meta ${S.goal} min</span></div>${days.map((d,i)=>`<div class="bw"><div class="col"><em>${vals[i]||''}</em><div class="bb${d===tdy?' today':''}${vals[i]?'':' zero'}" style="height:${Math.max(4,vals[i]/mx*110)}px;--i:${i}"></div></div><small>${L[parse(d).getDay()]}</small></div>`).join('')}</div>`;
  // linha
  const dl=Array.from({length:30},(_,i)=>addDays(tdy,i-29));let run=t.words;const ser=Array(30);for(let i=29;i>=0;i--){ser[i]=run;run-=(S.days[dl[i]]?.cards||0)}
  const mn=Math.min(...ser),mxv=Math.max(...ser),rg2=Math.max(mxv-mn,1),W=560,H=190,pd=24;
  const pts=ser.map((v,i)=>[pd+i*(W-2*pd)/29,H-pd-(v-mn)/rg2*(H-2*pd)]);
  const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
  $('#wline').innerHTML=`<svg viewBox="0 0 ${W} ${H+10}"><defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ee7d0" stop-opacity=".4"/><stop offset="1" stop-color="#6ee7d0" stop-opacity="0"/></linearGradient></defs><path class="ar" d="${path} L${pts[29][0]} ${H-pd} L${pts[0][0]} ${H-pd}Z" fill="url(#ar)"/><path class="ln" pathLength="1" d="${path}"/><circle cx="${pts[29][0]}" cy="${pts[29][1]}" r="6" fill="#ffd27a"/><text x="${pts[29][0]-8}" y="${pts[29][1]-12}" fill="#ffd27a" font-weight="900" font-size="14" text-anchor="end">${t.words}</text><text x="${pd}" y="${H+4}" fill="#b9afc9" font-size="11">há 30 dias</text><text x="${W-pd}" y="${H+4}" fill="#b9afc9" font-size="11" text-anchor="end">hoje</text></svg>`;
- renderRadar();
+ renderRadar();renderWeekly();renderGoal();
  const ms=Object.entries(S.missed).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6);
- $('#weak').innerHTML=`<h3>Palavras que mais fogem <small>do Dojo</small></h3>`+(ms.length?`<div class="wk">${ms.map(([k,c])=>{const w=W_.find(x=>x[0]===k);return w?`<div><span class="jp">${w[0]}</span><span>${w[1]} · ${w[2]}</span><b style="color:var(--red)">×${c}</b></div>`:''}).join('')}</div>`:'<p class="mute">Jogue o Dojo e as palavras que você erra aparecem aqui para reforço.</p>');
+ $('#weak').innerHTML=`<h3>Palavras que mais fogem <small>do Dojo</small></h3>`+(ms.length?`<div class="wk">${ms.map(([k,c])=>{const w=[...W_,...(S.custom||[])].find(x=>x[0]===k);return w?`<div><span class="jp">${w[0]}</span><span>${w[1]} · ${w[2]}</span><b style="color:var(--red)">×${c}</b></div>`:''}).join('')}</div>`:'<p class="mute">Jogue o Dojo e as palavras que você erra aparecem aqui para reforço.</p>');
  const last=S.tests.length?S.tests[S.tests.length-1].d:S.start,nx=addDays(last||today(),28),left=diffDays(today(),nx);
  $('#tests').innerHTML=`<h3>Teste mensal</h3><p class="mute" style="margin-bottom:10px">${left>0?`Próximo teste em <b>${left}</b> dias (${parse(nx).toLocaleDateString('pt-BR')}).`:'<b style="color:var(--gold)">Teste liberado!</b> Hora de ver o quanto você evoluiu.'}</p>${S.tests.slice(-3).reverse().map(x=>`<div class="tt2"><span>${parse(x.d).toLocaleDateString('pt-BR')}</span><span>média ${Math.round(Object.values(x.s).reduce((a,b)=>a+b,0)/6)}</span></div>`).join('')}<div class="row" style="margin-top:12px"><button class="btn" id="btnTest">Registrar teste</button></div>`}
+function weekAgg(off){const t=today(),o={min:0,cards:0,days:0,tasks:0,stories:0,pages:0};
+ for(let i=0;i<7;i++){const d=addDays(t,-off-i),v=S.days[d];if(!v)continue;o.min+=(v.min||0)+(v.imm||0);o.cards+=v.cards||0;o.stories+=v.stories||0;o.pages+=v.pages||0;if(studied(d))o.days++;o.tasks+=Object.values(v.tasks||{}).filter(Boolean).length}
+ return o}
+function renderWeekly(){const a=weekAgg(0),b=weekAgg(7);
+ const row=(l,x,y)=>{const dl=x-y;return '<div class="wr"><span>'+l+'</span><b>'+x+'</b><em class="'+(dl>0?'up':dl<0?'dn':'')+'">'+(dl>0?'▲ +'+dl:dl<0?'▼ '+dl:'= igual à anterior')+'</em></div>'};
+ $('#weekly').innerHTML='<h3>Resumo da semana <small>últimos 7 dias vs. 7 anteriores</small></h3><div class="wgrid">'+row('Minutos',a.min,b.min)+row('Cards novos',a.cards,b.cards)+row('Dias estudados',a.days,b.days)+row('Missões feitas',a.tasks,b.tasks)+row('Textos lidos',a.stories,b.stories)+row('Páginas de mangá',a.pages,b.pages)+'</div><p class="mute" style="margin-top:12px">Você estudou em '+a.days+' dos últimos 7 dias.</p>'}
+function renderGoal(){const g=S.goalCfg||{target:1500,date:''},t=tot(),rem=Math.max(0,g.target-t.words);
+ let pace=0;for(let i=0;i<14;i++)pace+=(S.days[addDays(today(),-i)]||{}).cards||0;pace/=14;
+ const f1=v=>v.toFixed(1).replace('.',',');let body;
+ if(!g.date)body='<p class="mute">Defina uma data para ver quantos cards novos por dia você precisa.</p>';
+ else if(rem===0)body='<p><b style="color:var(--teal)">Meta atingida.</b></p>';
+ else{const dl=diffDays(today(),g.date);
+  if(dl<=0)body='<p class="mute">A data já passou. Defina uma nova meta.</p>';
+  else{const need=rem/dl,ok=pace>=need;
+   body='<div class="wgrid"><div class="wr"><span>Faltam</span><b>'+rem+'</b><em>palavras</em></div><div class="wr"><span>Precisa de</span><b>'+f1(need)+'</b><em>cards/dia · '+dl+' dias</em></div><div class="wr"><span>Seu ritmo (14 dias)</span><b>'+f1(pace)+'</b><em class="'+(ok?'up':'dn')+'">'+(ok?'No ritmo':'Abaixo do necessário')+'</em></div></div>'+(pace>0?'<p class="mute" style="margin-top:12px">No ritmo atual, você chega lá em '+parse(addDays(today(),Math.ceil(rem/pace))).toLocaleDateString('pt-BR')+'.</p>':'')}}
+ $('#goalc').innerHTML='<h3>Meta de data <small>'+g.target+' palavras'+(g.date?' até '+parse(g.date).toLocaleDateString('pt-BR'):'')+'</small></h3>'+body+'<div class="row" style="margin-top:14px"><button class="btn ghost" id="btnGoal">Definir meta</button></div>'}
+function openGoal(){const g=S.goalCfg||{target:1500,date:''};const d=dlg('<form id="gf"><h2>Meta de data</h2><p>Quantas palavras no total (contando as que você já sabe) e até quando?</p><div class="two"><div class="fld"><label>Total de palavras</label><input type="number" min="1" id="gT" value="'+g.target+'"></div><div class="fld"><label>Até a data</label><input type="date" id="gD" value="'+(g.date||'')+'" min="'+today()+'"></div></div><div class="dlg-b"><button type="button" class="btn ghost" id="gc">Cancelar</button><button class="btn" type="submit">Salvar</button></div></form>');
+ $('#gc').onclick=()=>d.close();
+ $('#gf').onsubmit=e=>{e.preventDefault();S.goalCfg={target:Math.max(1,+$('#gT').value||1500),date:$('#gD').value||''};save();d.close();renderGoal()}}
 function renderRadar(){const R=105,cx=150,cy=140,n=6,ang=i=>-Math.PI/2+i*2*Math.PI/n,pt=(i,v)=>[cx+Math.cos(ang(i))*R*v/100,cy+Math.sin(ang(i))*R*v/100];let g='';
  [25,50,75,100].forEach(l=>g+=`<polygon class="rg" points="${SKILLS.map((_,i)=>pt(i,l).join(',')).join(' ')}"/>`);
  SKILLS.forEach((s,i)=>{g+=`<line class="rg" x1="${cx}" y1="${cy}" x2="${pt(i,100)[0]}" y2="${pt(i,100)[1]}"/>`;const [lx,ly]=pt(i,123);g+=`<text class="rl" x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle">${s[1]}</text>`});
@@ -711,6 +799,7 @@ function renderConq(){const t=tot(),c={t,st:streak(),lv:lvOf(xpOf())},n=Object.k
 /* ===== DOJO ===== */
 const W_=[
 ['学校','がっこう','escola'],['食べる','たべる','comer'],['先週','せんしゅう','semana passada'],['来週','らいしゅう','próxima semana'],['電車','でんしゃ','trem'],['難しい','むずかしい','difícil'],['新しい','あたらしい','novo'],['約束','やくそく','promessa / compromisso'],['経験','けいけん','experiência'],['家族','かぞく','família'],['友達','ともだち','amigo'],['少ない','すくない','pouco'],['引っ越し','ひっこし','mudança de casa'],['事故','じこ','acidente'],['お寺','おてら','templo'],['古い','ふるい','velho / antigo'],['静か','しずか','quieto / tranquilo'],['毎日','まいにち','todo dia'],['今日','きょう','hoje'],['明日','あした','amanhã'],['昨日','きのう','ontem'],['水','みず','água'],['山','やま','montanha'],['川','かわ','rio'],['先生','せんせい','professor(a)'],['学生','がくせい','estudante'],['会社','かいしゃ','empresa'],['仕事','しごと','trabalho'],['時間','じかん','tempo / hora'],['一緒','いっしょ','juntos'],['買い物','かいもの','compras'],['病院','びょういん','hospital'],['勉強','べんきょう','estudo'],['天気','てんき','clima'],['映画','えいが','filme'],['音楽','おんがく','música'],['料理','りょうり','culinária / prato'],['旅行','りょこう','viagem'],['質問','しつもん','pergunta'],['返事','へんじ','resposta'],['練習','れんしゅう','prática / treino'],['洗濯','せんたく','lavar roupa'],['掃除','そうじ','limpeza'],['運動','うんどう','exercício físico'],['動物','どうぶつ','animal'],['空','そら','céu'],['夢','ゆめ','sonho'],['心','こころ','coração / mente'],['強い','つよい','forte'],['弱い','よわい','fraco'],['速い','はやい','rápido'],['遅い','おそい','lento / tarde'],['高い','たかい','alto / caro'],['安い','やすい','barato'],['大きい','おおきい','grande'],['小さい','ちいさい','pequeno'],['長い','ながい','longo'],['短い','みじかい','curto'],['多い','おおい','muito(s)'],['悪い','わるい','ruim'],['忙しい','いそがしい','ocupado'],['楽しい','たのしい','divertido'],['行く','いく','ir'],['来る','くる','vir'],['見る','みる','ver'],['聞く','きく','ouvir / perguntar'],['読む','よむ','ler'],['書く','かく','escrever'],['話す','はなす','falar / conversar'],['歩く','あるく','andar'],['走る','はしる','correr'],['買う','かう','comprar'],['待つ','まつ','esperar'],['持つ','もつ','segurar / ter'],['思う','おもう','pensar'],['知る','しる','saber / conhecer'],['使う','つかう','usar'],['作る','つくる','fazer / criar'],['働く','はたらく','trabalhar'],['休む','やすむ','descansar'],['始まる','はじまる','começar'],['終わる','おわる','terminar'],['忘れる','わすれる','esquecer'],['覚える','おぼえる','memorizar'],['教える','おしえる','ensinar'],['住む','すむ','morar'],['駅','えき','estação'],['雨','あめ','chuva'],['犬','いぬ','cachorro'],['猫','ねこ','gato'],['魚','さかな','peixe'],['肉','にく','carne'],['手紙','てがみ','carta'],['写真','しゃしん','foto'],['部屋','へや','quarto / cômodo'],['朝','あさ','manhã'],['夜','よる','noite'],['言葉','ことば','palavra / idioma'],['意味','いみ','significado']];
+const bank=()=>(S.useCustom&&S.custom&&S.custom.length>=12)?S.custom:W_;
 // romaji -> hiragana
 const RM={};(function(){const v='aiueo',rows={'':'あいうえお',k:'かきくけこ',s:'さしすせそ',t:'たちつてと',n:'なにぬねの',h:'はひふへほ',m:'まみむめも',r:'らりるれろ',g:'がぎぐげご',z:'ざじずぜぞ',d:'だぢづでど',b:'ばびぶべぼ',p:'ぱぴぷぺぽ'};
  for(const c in rows)[...rows[c]].forEach((k,i)=>RM[c+v[i]]=k);
@@ -725,15 +814,38 @@ function toKana(str){const s=str.toLowerCase().replace(/\s+/g,'');let out='',i=0
 function speak(t){if(!('speechSynthesis' in window))return false;const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.85;const v=speechSynthesis.getVoices().find(x=>/^ja/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);return !!v||speechSynthesis.getVoices().length===0}
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
 const dj={q:[],i:0,ok:0,combo:0,best:0,miss:[],lock:false,st:{},mode:''};
-function pick(n){const pool=W_.map(w=>({w,wt:1+3*(S.missed[w[0]]||0)})),out=[];
+function pick(n){const pool=bank().map(w=>({w,wt:1+3*(S.missed[w[0]]||0)})),out=[];
  while(out.length<n&&pool.length){const sum=pool.reduce((a,b)=>a+b.wt,0);let r=Math.random()*sum,i=0;for(;i<pool.length;i++){r-=pool[i].wt;if(r<=0)break}i=Math.min(i,pool.length-1);out.push(pool.splice(i,1)[0].w)}return out}
-function dis(w,idx){const c=shuffle(W_.filter(x=>x!==w&&x[idx]!==w[idx]));if(idx===1)c.sort((a,b)=>Math.abs(a[1].length-w[1].length)-Math.abs(b[1].length-w[1].length)+(Math.random()-.5)*2);const o=[];for(const x of c){if(!o.includes(x[idx]))o.push(x[idx]);if(o.length>=3)break}return o}
-function mk(w,mode){const kinds={kanji:['read','mean'],listen:['listen'],type:['type'],mix:['read','mean','listen','type']}[mode];const k=kinds[rnd(kinds.length)];
+function dis(w,idx){const c=shuffle(bank().filter(x=>x!==w&&x[idx]!==w[idx]));if(idx===1)c.sort((a,b)=>Math.abs(a[1].length-w[1].length)-Math.abs(b[1].length-w[1].length)+(Math.random()-.5)*2);const o=[];for(const x of c){if(!o.includes(x[idx]))o.push(x[idx]);if(o.length>=3)break}return o}
+function mk(w,mode){const kinds={kanji:['read','mean'],listen:['listen'],type:['type'],mix:['read','mean','listen','type']}[mode];let k=kinds[rnd(kinds.length)];if(k==='read'&&w[0]===w[1])k='mean';
  if(k==='read')return{w,k,opts:shuffle([w[1],...dis(w,1)]),ans:w[1]};
  if(k==='mean'||k==='listen')return{w,k,opts:shuffle([w[2],...dis(w,2)]),ans:w[2]};
  return{w,k}}
+function srcRow(){const n=(S.custom||[]).length,c=S.useCustom&&n>=12;
+ return '<div class="row" style="margin:14px 0 6px"><span class="mute">Vocabulário:</span><button class="btn ghost'+(c?'':' on')+'" data-src="basic">Lista básica ('+W_.length+')</button>'+(n?'<button class="btn ghost'+(c?' on':'')+'" data-src="custom">Meu deck ('+n+')</button>':'')+'<button class="btn ghost" id="dImport">Importar do Anki</button></div><p class="mute" style="margin-bottom:16px">No Anki: Arquivo › Exportar › "Notes in Plain Text" (.txt). Depois importe aqui e escolha as colunas.</p>'}
+const clean=x=>String(x).replace(/<br\s*\/?>/gi,' ').replace(/<[^>]*>/g,'').replace(/\[sound:[^\]]*\]/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').trim();
+function parseTable(txt){const lines=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim()&&!l.startsWith('#'));if(!lines.length)return[];
+ const tab=lines[0].includes('\t'),sep=tab?'\t':(lines[0].includes(';')&&!lines[0].includes(',')?';':',');
+ return lines.map(l=>{if(tab)return l.split('\t').map(clean);const out=[];let cur='',q=false;
+  for(let i=0;i<l.length;i++){const c=l[i];if(c==='"'){if(q&&l[i+1]==='"'){cur+='"';i++}else q=!q}else if(c===sep&&!q){out.push(cur);cur=''}else cur+=c}
+  out.push(cur);return out.map(clean)})}
+function importDeck(txt){const rows=parseTable(txt);
+ if(rows.length<5){toast('Importação','Poucas linhas encontradas no arquivo.','!','AVISO');return}
+ const CJK=/[\u3040-\u30ff\u4e00-\u9fff]/,KANA=/^[\u3040-\u30ffー・\s]+$/,LAT=/[A-Za-z]{3}/;
+ const r0=rows.find(r=>r.some(x=>CJK.test(x)))||rows[0],cols=Math.max(...rows.slice(0,30).map(r=>r.length));
+ let wi=r0.findIndex(x=>CJK.test(x));if(wi<0)wi=0;
+ let ri=r0.findIndex((x,i)=>i!==wi&&KANA.test(x));
+ let mi=r0.findIndex((x,i)=>i!==wi&&i!==ri&&LAT.test(x));if(mi<0)mi=Math.min(2,cols-1);
+ const opt=(sel,none)=>(none?'<option value="-1"'+(sel<0?' selected':'')+'>(usar a própria palavra)</option>':'')+Array.from({length:cols},(_,i)=>'<option value="'+i+'"'+(i===sel?' selected':'')+'>Coluna '+(i+1)+': '+esc((r0[i]||'').slice(0,28))+'</option>').join('');
+ const d=dlg('<form id="if"><h2>Importar vocabulário</h2><p>'+rows.length+' linhas lidas. Confirme quais colunas são a palavra, a leitura em kana e o significado.</p><div class="fld"><label>Palavra (kanji)</label><select id="iW">'+opt(wi)+'</select></div><div class="fld"><label>Leitura (kana)</label><select id="iR">'+opt(ri,true)+'</select></div><div class="fld"><label>Significado</label><select id="iM">'+opt(mi)+'</select></div><p id="iMsg" style="color:var(--gold);margin:0"></p><div class="dlg-b"><button type="button" class="btn ghost" id="ic">Cancelar</button><button class="btn" type="submit">Importar</button></div></form>');
+ $('#ic').onclick=()=>d.close();
+ $('#if').onsubmit=e=>{e.preventDefault();const W=+$('#iW').value,Rr=+$('#iR').value,M=+$('#iM').value,seen=new Set(),out=[];
+  for(const r of rows){const k=r[W]||'',rd=Rr>=0?(r[Rr]||''):k,m=(r[M]||'').split(/[;；\n]/)[0].trim().slice(0,60);
+   if(!k||!CJK.test(k)||!m||seen.has(k)||!KANA.test(rd.replace(/\s/g,'')))continue;seen.add(k);out.push([k,rd.replace(/\s/g,''),m]);if(out.length>=3000)break}
+  if(out.length<12){$('#iMsg').textContent='Só encontrei '+out.length+' palavras válidas. Confira as colunas escolhidas.';return}
+  S.custom=out;S.useCustom=true;save();d.close();renderDojoHome();toast('Deck importado',out.length+' palavras no Dojo','語','AVISO')}}
 function renderDojoHome(){const d=S.dojo,acc=d.total?Math.round(d.correct/d.total*100):0;
- $('#dojo').innerHTML=`<h2>Dojo <span class="jp" style="color:var(--sakura2)">道場</span></h2><p class="mute">Rodadas de 10 perguntas. Cada acerto vale 5 XP e o radar de habilidades se ajusta ao seu desempenho.</p><br><div class="modes">
+ $('#dojo').innerHTML=`<h2>Dojo <span class="jp" style="color:var(--sakura2)">道場</span></h2><p class="mute">Rodadas de 10 perguntas. Cada acerto vale 5 XP e o radar de habilidades se ajusta ao seu desempenho.</p>${srcRow()}<div class="modes">
  <button class="mode" data-m="kanji"><span class="jp">漢</span><b>Kanji</b><small>Leitura e significado</small></button>
  <button class="mode" data-m="listen"><span class="jp">聴</span><b>Escuta</b><small>Ouça e entenda</small></button>
  <button class="mode" data-m="type"><span class="jp">打</span><b>Digitação</b><small>Escreva a palavra</small></button>
@@ -780,6 +892,19 @@ function openProfile(first){const d=dlg(`<form id="pf"><h2>${first?'Bem-vindo à
  if(first)d.addEventListener('cancel',e=>e.preventDefault(),{once:true});
  const c=$('#pc');if(c)c.onclick=()=>d.close();
  $('#pf').onsubmit=e=>{e.preventDefault();S.name=$('#pName').value.trim();S.off={words:Math.max(0,+$('#pW').value||0),kanji:Math.max(0,+$('#pK').value||0),stories:Math.max(0,+$('#pS').value||0),hours:Math.max(0,+$('#pH').value||0)};S.goal=clamp(+$('#pG').value||60,10,240);S.start=$('#pD').value||today();S.lastLevel=Math.max(S.lastLevel||1,1);d.close();commit();renderAll();rain()}}
+function openRemind(){const R=S.remind||{on:false,time:'20:45'};
+ const d=dlg('<form id="rf"><h2>Lembrete diário</h2><p>Mostra uma notificação se você ainda não estudou no horário escolhido. Funciona enquanto o site estiver aberto (em uma aba ou instalado no celular). Lembretes com tudo fechado exigiriam um servidor de notificações.</p><div class="fld"><label><input type="checkbox" id="rOn"'+(R.on?' checked':'')+'> Ativar lembrete</label></div><div class="fld"><label>Horário</label><input type="time" id="rT" value="'+R.time+'"></div><p id="rMsg" style="color:var(--gold);margin:0"></p><div class="dlg-b"><button type="button" class="btn ghost" id="rc">Cancelar</button><button class="btn" type="submit">Salvar</button></div></form>');
+ $('#rc').onclick=()=>d.close();
+ $('#rf').onsubmit=async e=>{e.preventDefault();const on=$('#rOn').checked;
+  if(on){if(!('Notification' in window)){$('#rMsg').textContent='Este navegador não suporta notificações.';return}
+   let p=Notification.permission;if(p==='default')p=await Notification.requestPermission();
+   if(p!=='granted'){$('#rMsg').textContent='A permissão de notificação foi negada no navegador.';return}}
+  S.remind={on,time:$('#rT').value||'20:45'};save();d.close();toast('Lembrete',on?'Ativo às '+S.remind.time:'Desativado','鈴','AVISO')}}
+setInterval(()=>{const R=S.remind;if(!R||!R.on||!('Notification' in window)||Notification.permission!=='granted')return;
+ const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes());if(hm<R.time||studied(today()))return;
+ let lr='';try{lr=localStorage.getItem('nq.lastRemind')}catch(e){}if(lr===today())return;
+ try{localStorage.setItem('nq.lastRemind',today())}catch(e){}
+ try{new Notification('日本語クエスト',{body:'Você ainda não estudou hoje. 15 minutos mantêm a sequência.',icon:'icon.svg'})}catch(e){}},30000);
 function openTest(){const d=dlg(`<form id="tf"><h2>Teste mensal</h2><p>Faça o teste (simulado, Dojo, leitura sem consulta) e dê uma nota de 0 a 100 para cada habilidade. Seja honesto: o objetivo é ver a evolução.</p>${SKILLS.map(s=>`<div class="fld"><div class="o"><label>${s[1]}</label><b id="o-${s[0]}">${S.skills[s[0]]}</b></div><input type="range" min="0" max="100" id="r-${s[0]}" value="${S.skills[s[0]]}"></div>`).join('')}<div class="dlg-b"><button type="button" class="btn ghost" id="tc">Cancelar</button><button class="btn" type="submit">Registrar</button></div></form>`);
  SKILLS.forEach(s=>$('#r-'+s[0]).oninput=e=>$('#o-'+s[0]).textContent=e.target.value);
  $('#tc').onclick=()=>d.close();
@@ -816,15 +941,20 @@ document.addEventListener('click',e=>{
  const op=t.closest('.opt');if(op&&!op.disabled){const q=dj.q[dj.i];answer(op.dataset.a===q.ans,op.dataset.a);return}
  if(t.closest('#btnTest'))return openTest();
  if(t.closest('#lvUp'))return $('#lvUp').classList.remove('on');
+ if(t.closest('#btnGoal'))return openGoal();
+ if(t.closest('#fRemind'))return openRemind();
+ if(t.closest('#dImport'))return $('#dFile').click();
+ const sr=t.closest('[data-src]');if(sr){S.useCustom=sr.dataset.src==='custom';save();return renderDojoHome()}
  if(t.closest('#fProfile'))return openProfile(false);
  if(t.closest('#fExport')){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`nihongo-quest-backup-${today()}.json`;a.click();URL.revokeObjectURL(a.href);return}
  if(t.closest('#fImport'))return $('#fFile').click();
- if(t.closest('#fReset')){if(confirm('Apagar TODO o seu progresso? Isso não pode ser desfeito. Exporte um backup antes se quiser guardar.')){localStorage.removeItem(KEY);location.reload()}return}
+ if(t.closest('#fReset')){if(confirm('Apagar TODO o seu progresso, inclusive a cópia online? Isso não pode ser desfeito. Exporte um backup antes se quiser guardar.')){(async()=>{try{if(sb&&user)await sb.from('progress').delete().eq('user_id',user.id)}catch(x){}localStorage.removeItem(KEY);location.reload()})()}return}
 });
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'){const i=$('#tin');if(i&&document.activeElement===i&&!i.disabled){e.preventDefault();$('#tsend').click()}else if($('#nxt')&&dj.lock){e.preventDefault();next()}}
  if(e.key==='Escape')$('#lvUp').classList.remove('on')});
 $('#fFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o.days!=='object')throw 0;S=Object.assign(fresh(),o);save();location.reload()}catch(x){alert('Arquivo de backup inválido.')}};r.readAsText(f)});
+$('#dFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const rd=new FileReader();rd.onload=()=>importDeck(String(rd.result));rd.readAsText(f)});
 $('#dDate').addEventListener('change',e=>{if(e.target.value&&e.target.value<=today()){viewDate=e.target.value;renderHoje()}});
 $('#note').addEventListener('input',e=>{day(viewDate).note=e.target.value;save()});
 document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('.tilt');if(!el||reduced)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(700px) rotateY(${x*12}deg) rotateX(${-y*12}deg) translateZ(6px)`});
@@ -839,7 +969,8 @@ requestAnimationFrame(tick);
 const h=location.hash.slice(1);showTab(['hoje','jornada','dojo','mapa','conq','tools'].includes(h)?h:'hoje',false);
 renderHero();
 document.fonts&&document.fonts.ready.then(moveInk);
-if(!S.start)openProfile(true);
+$('#syncBtn').addEventListener('click',openLogin);
+(async()=>{const on=await initSync();if(!on||user)afterSync()})();
 })();
 </script>
 </body>
