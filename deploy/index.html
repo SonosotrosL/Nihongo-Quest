@@ -322,6 +322,7 @@ dialog h2{margin-bottom:6px}dialog p{margin-bottom:14px;color:var(--mute)}
 .wr span{color:var(--mute);font-size:.78rem}.wr b{font-size:1.7rem;line-height:1.2}.wr em{font-style:normal;font-size:.78rem;color:var(--mute)}
 .wr em.up{color:var(--teal)}.wr em.dn{color:#ffb0b8}
 .btn.on{outline:2px solid var(--gold)}
+.gbars{display:grid;gap:8px;margin-bottom:14px}.gb{display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:center;font-size:.8rem;color:var(--mute)}.gb b{color:var(--ink);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -397,6 +398,7 @@ dialog h2{margin-bottom:6px}dialog p{margin-bottom:14px;color:var(--mute)}
    </div>
    <div class="card">
     <h3>Registro do dia <small id="logDate"></small></h3>
+    <div class="gbars" id="gbars"></div>
     <div class="steppers" id="steppers"></div>
     <textarea id="note" placeholder="Anotação do dia: uma palavra, frase ou kanji que você quer lembrar..."></textarea>
    </div>
@@ -509,7 +511,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY='nihongoQuest.v1';
 const SKILLS=[['leitura','Leitura'],['escuta','Escuta'],['gramatica','Gramática'],['kanji','Kanji'],['vocab','Vocabulário'],['digitacao','Digitação']];
 const BASE={leitura:40,escuta:25,gramatica:55,kanji:25,vocab:45,digitacao:25};
-const fresh=()=>({v:1,upd:0,goalCfg:{target:1500,date:''},remind:{on:false,time:'20:45'},custom:[],useCustom:false,name:'',start:null,goal:60,off:{words:0,kanji:0,stories:5,hours:0},days:{},skills:{...BASE},baseline:{...BASE},tests:[],ach:{},ms:{},missed:{},dojo:{sessions:0,correct:0,total:0,bestCombo:0,perfect:0},xpExtra:0,best:0,lastLevel:1});
+const fresh=()=>({v:1,upd:0,goalImm:45,goalCfg:{target:1500,date:''},remind:{on:false,time:'20:45'},custom:[],useCustom:false,name:'',start:null,goal:60,off:{words:0,kanji:0,stories:5,hours:0},days:{},skills:{...BASE},baseline:{...BASE},tests:[],ach:{},ms:{},missed:{},dojo:{sessions:0,correct:0,total:0,bestCombo:0,perfect:0},xpExtra:0,best:0,lastLevel:1});
 let S;
 function load(){try{const r=localStorage.getItem(KEY);S=r?Object.assign(fresh(),JSON.parse(r)):fresh()}catch(e){S=fresh()}}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -604,13 +606,15 @@ const rankOf=l=>{let r=RANKS[0];for(const x of RANKS)if(l>=x[0])r=x;return r};
 /* ===== MAPA / CONQUISTAS ===== */
 const PH=[
  {jp:'準',n:'FASE 0 · SEMANAS 1–2',t:'Preparação do terreno',it:[
-  ['p0a','Zerar as revisões atrasadas do Anki'],['p0b','Yomitan funcionando (passe o mouse numa frase)'],['p0c','Testar o asbplayer em 1 episódio'],['p0d','Testar o Language Reactor num vídeo'],['p0e','5 dias seguidos de estudo',c=>[c.st,5]]]},
- {jp:'基',n:'FASE 1 · SEMANAS 3–10',t:'Base: do N5 ao N4',it:[
-  ['p1a','300 palavras',c=>[c.t.words,300]],['p1b','600 palavras',c=>[c.t.words,600]],['p1c','Gramática: forma て e ので / のに / ために'],['p1d','Gramática: ば / たら e そうだ ("dizem que")'],['p1e','20 histórias do Tadoku',c=>[c.t.stories,20]],['p1f','100 kanji',c=>[c.t.kanji,100]],['p1g','Primeiro teste mensal registrado',c=>[S.tests.length,1]],['p1h','30 dias de sequência',c=>[c.st,30]]]},
- {jp:'読',n:'FASE 2 · SEMANAS 11–20',t:'Leitura e imersão',it:[
-  ['p2a','Ler 1 capítulo de mangá fácil com o Mokuro'],['p2b','100 páginas de mangá',c=>[c.t.pages,100]],['p2c','1 episódio inteiro com legenda japonesa'],['p2d','5 horas de Pokémon em japonês'],['p2e','1000 palavras',c=>[c.t.words,1000]],['p2f','200 kanji',c=>[c.t.kanji,200]],['p2g','Ler 1 capítulo de Spy x Family']]},
- {jp:'達',n:'FASE 3 · MÊS 6 EM DIANTE',t:'N4 sólido',it:[
-  ['p3a','Kaishi completo (1500 palavras)',c=>[c.t.words,1500]],['p3b','300 kanji',c=>[c.t.kanji,300]],['p3c','Simulado do JLPT N4 acima de 70%'],['p3d','Ler 1 volume de mangá inteiro'],['p3e','1 episódio sem legenda em português'],['p3f','100 horas de estudo',c=>[Math.floor(c.t.hours),100]]]}
+  ['p0a','Zerar as revisões atrasadas'],['p0b','Dicionário pop-up (ex.: Yomitan) funcionando'],['p0c','Testar uma ferramenta de vídeo com legenda japonesa'],['p0d','Assistir 1 vídeo com legenda dupla'],['p0e','5 dias seguidos de estudo',c=>[c.st,5]]]},
+ {jp:'基',n:'ETAPA 1 · ATÉ ~6 MESES · N5 → N4 BAIXO',t:'Base: ~800 a 1.500 palavras, ~150 kanji',it:[
+  ['p1a','300 palavras',c=>[c.t.words,300]],['p1b','600 palavras',c=>[c.t.words,600]],['p2e','1000 palavras',c=>[c.t.words,1000]],['p1c','Gramática: forma て e ので / のに / ために'],['p1d','Gramática: ば / たら e そうだ ("dizem que")'],['p1e','20 textos graduados lidos',c=>[c.t.stories,20]],['p1f','100 kanji',c=>[c.t.kanji,100]],['p2a','Ler 1 capítulo de mangá fácil'],['p1g','Primeiro teste mensal registrado',c=>[S.tests.length,1]],['p1h','30 dias de sequência',c=>[c.st,30]]]},
+ {jp:'読',n:'ETAPA 2 · ~1 A 1,5 ANO · N4 → N3',t:'Mangá simples e RPGs de texto fácil, ~2.000 a 3.500 palavras',it:[
+  ['p3a','1500 palavras',c=>[c.t.words,1500]],['q2a','2500 palavras',c=>[c.t.words,2500]],['p3b','300 kanji',c=>[c.t.kanji,300]],['p2b','100 páginas de mangá',c=>[c.t.pages,100]],['p2g','Ler 1 capítulo de mangá com furigana'],['p2c','1 episódio inteiro com legenda japonesa'],['p2d','5 horas de jogo em japonês'],['p3c','Simulado do JLPT N4 acima de 70%'],['p3d','Ler 1 volume de mangá inteiro'],['q2b','100 horas de imersão',c=>[Math.floor(c.t.imm/60),100]],['p3f','100 horas de estudo no total',c=>[Math.floor(c.t.hours),100]]]},
+ {jp:'達',n:'ETAPA 3 · ~2 A 2,5 ANOS · N3 SÓLIDO → N2 BAIXO',t:'Zelda e shonen com poucas consultas, ~4.000 a 6.000 palavras',it:[
+  ['q3a','Simulado do JLPT N3 acima de 70%'],['q3b','4000 palavras',c=>[c.t.words,4000]],['q3c','650 kanji (nível N3)',c=>[c.t.kanji,650]],['q3d','1000 kanji',c=>[c.t.kanji,1000]],['q3e','10 horas de Zelda (ou RPG similar) em japonês'],['q3f','Ler 1 volume de shonen consultando pouco'],['p3e','1 episódio sem legenda em português'],['q3g','500 horas de imersão',c=>[Math.floor(c.t.imm/60),500]]]},
+ {jp:'極',n:'ETAPA 4 · ~3,5 A 5 ANOS · N2 → N1',t:'Quase tudo sem ajuda, ~8.000 a 10.000 palavras',it:[
+  ['q4a','Simulado do JLPT N2 acima de 70%'],['q4b','8000 palavras',c=>[c.t.words,8000]],['q4c','2000 kanji',c=>[c.t.kanji,2000]],['q4d','Terminar um Zelda em japonês'],['q4e','Acompanhar um anime sem legenda'],['q4f','Ler um romance ou mangá longo sem dicionário'],['q4g','1000 horas de imersão',c=>[Math.floor(c.t.imm/60),1000]]]}
 ];
 const A=[
  ['first','初','Primeiro passo','Registre seu primeiro dia',c=>c.t.days,1],
@@ -717,6 +721,7 @@ function renderHoje(){const d=viewDate,list=tasksFor(d),w=parse(d);
  const st=$('#steppers');
  if(!st.children.length)st.innerHTML=LF.map(f=>`<div class="st"><label>${f[1]}</label><button data-k="${f[0]}" data-s="-${f[2]}">−</button><b id="sv-${f[0]}">0</b><button data-k="${f[0]}" data-s="${f[2]}">+</button></div>`).join('');
  LF.forEach(f=>{$('#sv-'+f[0]).textContent=(v[f[0]]||0)});
+ $('#gbars').innerHTML=[['Estudo ativo',v.min||0,S.goal],['Imersão',v.imm||0,S.goalImm||0]].map(x=>'<div class="gb"><span>'+x[0]+'</span><div class="pbar"><i style="width:'+(x[2]?clamp(x[1]/x[2],0,1)*100:0)+'%"></i></div><b>'+x[1]+'/'+x[2]+' min</b></div>').join('');
  const nt=$('#note');if(document.activeElement!==nt)nt.value=v.note||'';
  const n=Math.floor((Date.now()/864e5))%Q.length;$('#qJp').textContent=Q[n][0];$('#qRd').textContent=Q[n][1];$('#qPt').textContent=Q[n][2]}
 function commit(){const before=S.lastLevel||1;checkAch();S.best=Math.max(S.best||0,streak());const lv=lvOf(xpOf());let up=false;
@@ -743,8 +748,8 @@ function renderJornada(){const t=tot(),st=streak(),dn=S.start?diffDays(S.start,t
   h+=`<div class="hc${l?' l'+l:''}${d>tdy?' f':''}${d===tdy?' td':''}" style="--i:${i}" title="${parse(d).toLocaleDateString('pt-BR')}: ${m} min"></div>`}
  $('#heat').innerHTML=h;
  // barras
- const days=Array.from({length:7},(_,i)=>addDays(tdy,i-6)),vals=days.map(d=>{const v=S.days[d];return v?(v.min||0)+(v.imm||0):0}),mx=Math.max(S.goal,...vals,1),L=['D','S','T','Q','Q','S','S'];
- $('#wbars').innerHTML=`<div class="bars"><div class="goal" style="bottom:${24+S.goal/mx*110}px"><span>meta ${S.goal} min</span></div>${days.map((d,i)=>`<div class="bw"><div class="col"><em>${vals[i]||''}</em><div class="bb${d===tdy?' today':''}${vals[i]?'':' zero'}" style="height:${Math.max(4,vals[i]/mx*110)}px;--i:${i}"></div></div><small>${L[parse(d).getDay()]}</small></div>`).join('')}</div>`;
+ const days=Array.from({length:7},(_,i)=>addDays(tdy,i-6)),vals=days.map(d=>{const v=S.days[d];return v?(v.min||0)+(v.imm||0):0}),gt=S.goal+(S.goalImm||0),mx=Math.max(gt,...vals,1),L=['D','S','T','Q','Q','S','S'];
+ $('#wbars').innerHTML=`<div class="bars"><div class="goal" style="bottom:${24+gt/mx*110}px"><span>meta ${gt} min</span></div>${days.map((d,i)=>`<div class="bw"><div class="col"><em>${vals[i]||''}</em><div class="bb${d===tdy?' today':''}${vals[i]?'':' zero'}" style="height:${Math.max(4,vals[i]/mx*110)}px;--i:${i}"></div></div><small>${L[parse(d).getDay()]}</small></div>`).join('')}</div>`;
  // linha
  const dl=Array.from({length:30},(_,i)=>addDays(tdy,i-29));let run=t.words;const ser=Array(30);for(let i=29;i>=0;i--){ser[i]=run;run-=(S.days[dl[i]]?.cards||0)}
  const mn=Math.min(...ser),mxv=Math.max(...ser),rg2=Math.max(mxv-mn,1),W=560,H=190,pd=24;
@@ -887,11 +892,12 @@ function openProfile(first){const d=dlg(`<form id="pf"><h2>${first?'Bem-vindo à
  <div class="fld"><label>Como quer ser chamado?</label><input id="pName" maxlength="30" value="${esc(S.name)}" placeholder="Seu nome ou apelido"></div>
  <div class="two"><div class="fld"><label>Palavras que você já sabe (Kaishi/Anki)</label><input type="number" min="0" id="pW" value="${S.off.words}"></div><div class="fld"><label>Kanji que você já sabe</label><input type="number" min="0" id="pK" value="${S.off.kanji}"></div></div>
  <div class="two"><div class="fld"><label>Histórias do Tadoku lidas</label><input type="number" min="0" id="pS" value="${S.off.stories}"></div><div class="fld"><label>Horas de estudo até hoje</label><input type="number" min="0" step="0.5" id="pH" value="${S.off.hours}"></div></div>
- <div class="two"><div class="fld"><label>Meta diária (minutos)</label><input type="number" min="10" max="240" id="pG" value="${S.goal}"></div><div class="fld"><label>Data de início</label><input type="date" id="pD" value="${S.start||today()}" max="${today()}"></div></div>
+ <div class="two"><div class="fld"><label>Meta de estudo ativo (min/dia)</label><input type="number" min="10" max="240" id="pG" value="${S.goal}"></div><div class="fld"><label>Data de início</label><input type="date" id="pD" value="${S.start||today()}" max="${today()}"></div></div>
+ <div class="two"><div class="fld"><label>Meta de imersão (min/dia)</label><input type="number" min="0" max="300" id="pI" value="${S.goalImm??45}"></div><div></div></div>
  <div class="dlg-b">${first?'':'<button type="button" class="btn ghost" id="pc">Cancelar</button>'}<button class="btn" type="submit">Salvar</button></div></form>`);
  if(first)d.addEventListener('cancel',e=>e.preventDefault(),{once:true});
  const c=$('#pc');if(c)c.onclick=()=>d.close();
- $('#pf').onsubmit=e=>{e.preventDefault();S.name=$('#pName').value.trim();S.off={words:Math.max(0,+$('#pW').value||0),kanji:Math.max(0,+$('#pK').value||0),stories:Math.max(0,+$('#pS').value||0),hours:Math.max(0,+$('#pH').value||0)};S.goal=clamp(+$('#pG').value||60,10,240);S.start=$('#pD').value||today();S.lastLevel=Math.max(S.lastLevel||1,1);d.close();commit();renderAll();rain()}}
+ $('#pf').onsubmit=e=>{e.preventDefault();S.name=$('#pName').value.trim();S.off={words:Math.max(0,+$('#pW').value||0),kanji:Math.max(0,+$('#pK').value||0),stories:Math.max(0,+$('#pS').value||0),hours:Math.max(0,+$('#pH').value||0)};S.goal=clamp(+$('#pG').value||60,10,240);S.goalImm=clamp(+$('#pI').value||0,0,300);S.start=$('#pD').value||today();S.lastLevel=Math.max(S.lastLevel||1,1);d.close();commit();renderAll();rain()}}
 function openRemind(){const R=S.remind||{on:false,time:'20:45'};
  const d=dlg('<form id="rf"><h2>Lembrete diário</h2><p>Mostra uma notificação se você ainda não estudou no horário escolhido. Funciona enquanto o site estiver aberto (em uma aba ou instalado no celular). Lembretes com tudo fechado exigiriam um servidor de notificações.</p><div class="fld"><label><input type="checkbox" id="rOn"'+(R.on?' checked':'')+'> Ativar lembrete</label></div><div class="fld"><label>Horário</label><input type="time" id="rT" value="'+R.time+'"></div><p id="rMsg" style="color:var(--gold);margin:0"></p><div class="dlg-b"><button type="button" class="btn ghost" id="rc">Cancelar</button><button class="btn" type="submit">Salvar</button></div></form>');
  $('#rc').onclick=()=>d.close();
